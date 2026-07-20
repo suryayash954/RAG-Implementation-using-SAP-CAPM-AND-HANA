@@ -1,0 +1,291 @@
+### ============================================
+### askGraph() Test Suite
+### ============================================
+
+@host = http://localhost:4004
+
+### ============================================
+### 1. Basic Seed-Matching + Immediate Neighbor Retrieval
+### ============================================
+
+### 1.1 - AuditAdmin Role Permissions
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What permissions does the AuditAdmin role have?",
+  "limit": 5
+}
+
+### 1.2 - AuditViewer Role Permissions
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What permissions does the AuditViewer role have?",
+  "limit": 5
+}
+
+### 1.3 - Secure Connectivity to SuccessFactors
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Which service enables secure connectivity to SuccessFactors?",
+  "limit": 5
+}
+
+### 1.4 - SAP HANA Cloud for Audit Suite
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What does SAP HANA Cloud provide for the Audit Suite?",
+  "limit": 5
+}
+
+### 1.5 - XSUAA Cloud Foundry Plan
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Which Cloud Foundry plan does SAP XSUAA use?",
+  "limit": 5
+}
+
+### ============================================
+### 2. Business/Document Graph - Multi-Hop Path Questions
+### ============================================
+
+### 2.1 - Dependency Path to Role-Based Permissions
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What is the dependency path from the SuccessFactors RBP Audit Suite to Role-Based Permissions?",
+  "limit": 5
+}
+
+### 2.2 - Audit Suite to SuccessFactors Connection
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "How does the Audit Suite connect to SuccessFactors?",
+  "limit": 5
+}
+
+### 2.3 - Manual Excel-Based Audits to Compliance Risk
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Show the relationship chain from Manual Excel-Based Audits to Compliance Risk.",
+  "limit": 5
+}
+
+### 2.4 - Audit Duration Change
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "How did Audit Duration change and by how much?",
+  "limit": 5
+}
+
+### 2.5 - Reports Depending on GroupMembers
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Which reports depend on GroupMembers?",
+  "limit": 5
+}
+
+### ============================================
+### 3. Business/Document Graph - "Which X" Aggregation Style
+### ============================================
+
+### 3.1 - OData Entity Access Section
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What entity sets does the OData Entity Access section expose?",
+  "limit": 8
+}
+
+### 3.2 - Executive Summary Report Content
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What does the Executive Summary report include?",
+  "limit": 5
+}
+
+### 3.3 - Compliance Standards Supported
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Which compliance standards does the Application support?",
+  "limit": 5
+}
+
+### 3.4 - Cloud Foundry Services Required
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What Cloud Foundry services does this suite require?",
+  "limit": 8
+}
+
+### ============================================
+### 4. HDI Schema Graph Tests
+### (Requires ingestSchema to have been run)
+### ============================================
+
+### 4.1 - Columns in DOCUMENT_ENTITIES Table
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Which columns belong to the DOCUMENT_ENTITIES table?",
+  "limit": 10
+}
+
+### 4.2 - Columns in DOCUMENT_RELATIONSHIPS Table
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What columns does the DOCUMENT_RELATIONSHIPS table have?",
+  "limit": 10
+}
+
+### 4.3 - Data Type of EMBEDDING Column in DOCUMENT_CHUNKS
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What is the data type of the EMBEDDING column in DOCUMENT_CHUNKS?",
+  "limit": 5
+}
+
+### 4.4 - Table Ownership of CHUNKID Column
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Which table does the CHUNKID column belong to?",
+  "limit": 5
+}
+
+### ============================================
+### 5. Edge Cases & Error Handling Tests
+### ============================================
+
+### 5.1 - Empty Query
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "",
+  "limit": 5
+}
+
+### 5.2 - Very Long Query
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Show me the complete dependency path from the SuccessFactors Role-Based Permissions Audit Suite through all its components including the OData integration layer, the reporting services, the permission groups, and the role definitions, all the way down to the individual user permissions and audit logs",
+  "limit": 10
+}
+
+### 5.3 - Nonsense Query (should return no results gracefully)
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What is the color of the sky in the audit system?",
+  "limit": 5
+}
+
+### 5.4 - Query with Different Limit
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What entity sets does the OData Entity Access section expose?",
+  "limit": 15
+}
+
+### ============================================
+### 6. Performance Test Queries
+### ============================================
+
+### 6.1 - Complex Multi-Hop with Many Entities
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Show the complete dependency chain from the Audit Suite to all its dependencies including Cloud Foundry services, database tables, and external systems",
+  "limit": 10
+}
+
+### 6.2 - Broad Query Covering Multiple Domains
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "How does the system handle role-based access control and what are the dependencies between roles, permissions, and services?",
+  "limit": 8
+}
+
+### ============================================
+### 7. Verify Graph Relationships (Debug Queries)
+### ============================================
+
+### 7.1 - Direct Entity Query (helps debug seed matching)
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "AuditAdmin",
+  "limit": 5
+}
+
+### 7.2 - Direct Schema Entity Query
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "DOCUMENT_ENTITIES",
+  "limit": 5
+}
+
+### 7.3 - Relationship Discovery Query
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "What is connected to SuccessFactors?",
+  "limit": 10
+}
+
+###
+
+POST {{host}}/odata/v4/document/checkOrphanedRelationships
+Content-Type: application/json
+
+{}
+
+###
+
+POST {{host}}/odata/v4/document/testGraphProcedure
+Content-Type: application/json
+
+{}

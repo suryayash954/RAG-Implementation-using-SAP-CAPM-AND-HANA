@@ -1,0 +1,257 @@
+### Variables
+@host = http://localhost:4004
+
+### ============================================
+### PING - Health check
+### ============================================
+
+POST {{host}}/odata/v4/document/ping
+Content-Type: application/json
+
+{}
+
+### ============================================
+### CHECK EXISTING EMBEDDINGS - Verify stored embedding data
+### ============================================
+
+POST {{host}}/odata/v4/document/checkExistingEmbeddings
+Content-Type: application/json
+
+{}
+
+###
+
+POST {{host}}/odata/v4/document/checkEntityEmbeddings
+Content-Type: application/json
+
+{}
+
+### ============================================
+### TEST MODEL - Verify model generates non-zero embeddings
+### ============================================
+
+POST {{host}}/odata/v4/document/testModel
+Content-Type: application/json
+
+{}
+
+### ============================================
+### REPROCESS - Delete old data and recreate chunks + embeddings + graph
+### ============================================
+
+POST {{host}}/odata/v4/document/reprocess
+Content-Type: application/json
+
+{}
+
+### ============================================
+### BACKFILL ENTITY EMBEDDINGS - For entities created before embedding
+### support existed on document_Entities (e.g. migrated data)
+### ============================================
+
+POST {{host}}/odata/v4/document/backfillEntityEmbeddings
+Content-Type: application/json
+
+{}
+
+### ============================================
+### INGEST SCHEMA - Pull HDI/HANA tables, columns, and foreign keys into
+### the knowledge graph. Requires a live SAP HANA / HDI container binding;
+### fails gracefully (not a crash) on SQLite.
+### ============================================
+
+POST {{host}}/odata/v4/document/ingestSchema
+Content-Type: application/json
+
+{}
+
+### ============================================
+### SEARCH - Raw vector similarity search (proves embeddings exist)
+### ============================================
+
+POST {{host}}/odata/v4/document/search
+Content-Type: application/json
+
+{
+    "query": "Multi-level",
+    "limit": 5
+}
+
+### ============================================
+### LIST DOCUMENTS - See all ingested documents
+### ============================================
+
+POST {{host}}/odata/v4/document/listDocuments
+Content-Type: application/json
+
+{}
+
+### ============================================
+### ASK - Vector-only RAG
+### ============================================
+
+POST {{host}}/odata/v4/document/ask
+Content-Type: application/json
+
+{
+   "query": "What is the billing process?",
+   "limit": 5
+}
+
+###
+
+POST {{host}}/odata/v4/document/ask
+Content-Type: application/json
+
+{
+  "query": "Show the dependency path from SuccessFactors to Risk Assessment",
+  "limit": 5
+}
+
+###
+
+POST {{host}}/odata/v4/document/ask
+Content-Type: application/json
+
+{
+ "query": "Why is the application considered audit-ready?",
+ "limit": 5
+}
+
+### ============================================
+### ASK GRAPH - Knowledge-graph-enhanced RAG (vector search + BFS path
+### through entities/relationships extracted from documents and, if
+### ingestSchema has been run, the DB schema too)
+### ============================================
+
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Show the dependency path from SuccessFactors to Risk Assessment",
+  "limit": 5
+}
+
+###
+
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+  "query": "Which reports depend on GroupMembers?",
+  "limit": 5
+}
+
+###
+
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+ "query": "Which services interact with SAP HANA Cloud?",
+ "limit": 5
+}
+
+###
+
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+ "query": "Which service creates AuditRuns and which reports consume them?",
+ "limit": 5
+}
+
+### ============================================
+### ASK REMOTE - Delegates retrieval to an external RAG endpoint,
+### then answers with Gemini using the returned context
+### ============================================
+
+POST {{host}}/odata/v4/document/askRemote
+Content-Type: application/json
+
+{
+   "query": "Adding Vendor Partner Search Option to Web UI, can you explain how to do this in detail?",
+   "limit": 5
+}
+
+### ============================================
+### GET ALL CHUNKS VIA ODATA - See stored data
+### ============================================
+
+GET {{host}}/odata/v4/document/Chunks?$top=3&$select=ID,sectionTitle,chunkOrder
+
+### ============================================
+### GET SPECIFIC CHUNK WITH EMBEDDING SIZE
+### First get a chunk ID from the query above, then use it here
+### ============================================
+
+GET {{host}}/odata/v4/document/Chunks('REPLACE_WITH_CHUNK_ID')?$select=ID,sectionTitle,chunkOrder
+
+### ============================================
+### GET ALL ENTITIES VIA ODATA - See extracted / ingested graph nodes
+### ============================================
+
+GET {{host}}/odata/v4/document/Entities?$top=20&$select=ID,name,type,description
+
+### ============================================
+### GET ALL RELATIONSHIPS VIA ODATA - See graph edges
+### ============================================
+
+GET {{host}}/odata/v4/document/Relationships?$top=20&$select=ID,sourceEntityID,targetEntityID,relationType,description
+
+### ============================================
+### GET CHUNK-ENTITY LINKS VIA ODATA
+### ============================================
+
+GET {{host}}/odata/v4/document/ChunkEntities?$top=20
+
+
+### Truncate all knowledge graph tables
+POST http://localhost:4004/odata/v4/document/truncateAll
+Content-Type: application/json
+
+{}
+
+###
+
+POST {{host}}/odata/v4/document/debugEntityEmbeddings
+Content-Type: application/json
+
+{}
+
+### 1. Run ONCE after deployment to set up graph workspace
+
+POST {{host}}/odata/v4/document/setupGraphWorkspace
+Content-Type: application/json
+
+{}
+
+### 2. Optional: test the path between two known entity IDs
+
+POST {{host}}/odata/v4/document/testShortestPath
+Content-Type: application/json
+
+{
+
+    "startEntityId": "paste-entity-id-here",
+
+    "endEntityId":   "paste-another-entity-id-here",
+
+    "maxHops": 4
+
+}
+
+### 3. askGraph now uses HANA Graph automatically
+
+POST {{host}}/odata/v4/document/askGraph
+Content-Type: application/json
+
+{
+
+    "query": "What are the billing scenarios?",
+
+    "limit": 5
+
+}
+ 
